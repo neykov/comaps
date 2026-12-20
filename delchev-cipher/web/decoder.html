@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шифърът на Гоце Делчев</title>
+<meta name="claude:search" content="Interactive decoder for the cipher letters of Gotse Delchev (1897–1902). Shows a previously undeciphered passage from an 1902 letter with the cipher signs set in cursive and the decoded Bulgarian letters beneath them, plus an editable key table and a text box to decode new transcriptions. Like an interlinear translation or a codebreaker's worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#141a28,#e9ecf3);--deep:#151c2e;--deepink:#eef1f8;--paper:light-dark(#f4f1ea,#1a2030);--line:light-dark(#d9d4c7,#2c3448);--vio:#7b5cff;--vio2:light-dark(#5a3fe0,#a996ff);--muted:light-dark(#5b6274,#9aa3b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--deep);color:var(--deepink)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+p{max-width:68ch;margin:0 0 12px}
+header p{color:#c9cfdd}
+header a{color:#c8bcff}
+a{color:var(--vio2)}
+.lines{margin-top:22px;display:grid;gap:18px}
+.ln{display:flex;flex-wrap:wrap;gap:6px 22px;padding:14px 16px;border-radius:6px;background:#1d2640}
+.w{display:flex;gap:1px}
+.g{display:flex;flex-direction:column;align-items:center;min-width:20px}
+.g b{font:400 clamp(24px,3.4vw,34px)/1.2 "Petit Formal Script",cursive;color:#f2f4fb}
+.g i{font-style:normal;font-size:15px;font-weight:600;color:#9fe0ff}
+.g.alt i{color:#c8bcff}.g.unk i{color:#ff9aa8}
+.reading{margin-top:22px;font-size:clamp(19px,2.4vw,24px);line-height:1.4;max-width:60ch;border-left:4px solid var(--vio);padding-left:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:#c9cfdd}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+section.tool{background:var(--paper)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;margin:0 0 6px}
+select,textarea,input{font:16px/1.4 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,monospace}
+select:focus,textarea:focus,input:focus,button:focus{outline:3px solid var(--vio);outline-offset:1px}
+button{font:600 15px "Golos Text",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:0;background:var(--vio2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--vio2);border:1px solid var(--vio2)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:12px}
+.out .ln{background:transparent;padding:0}
+.out .g b{color:var(--ink);font-size:24px}.out .g i{color:var(--vio2)}.out .g.unk i{color:#d2364f}
+.plain{margin-top:12px;font-size:18px;overflow-wrap:anywhere}
+.keytab{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.keytab div{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.keytab b{font:400 22px "Petit Formal Script",cursive;width:26px;text-align:center}
+.keytab input{padding:6px;border:0;background:transparent}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:16px}
+.steps div{border-top:3px solid var(--ink);padding-top:10px}
+.steps strong{display:block;font-size:18px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:18px 0}
+.facts strong{display:block;font-size:40px;line-height:1;color:var(--vio2)}
+small{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Неразчетеният шифър от 8 юни 1902 г. вече се чете</h1>
+<p>Писмо на Гоце Делчев („Ахил“) до Иван Бележков, <a href="https://gd.archives.bg/items/show/578">gd.archives.bg, док. 578</a>, лист 131. Лапе (1951) и Кьосев (1967) отбелязват на това място „текст с шифър, който не е дешифриран“. Ключът е изведен от шифрованото писмо до същия адресат от 12.V.1902 (<a href="https://gd.archives.bg/items/show/583">док. 583</a>).</p>
+<div class="lines" id="hero"></div>
+<div class="legend"><span style="--c:#9fe0ff">знак със сигурно значение</span><span style="--c:#c8bcff">знак с два възможни прочита, избран по смисъл</span><span style="--c:#ff9aa8">неразчетен знак</span></div>
+<p class="reading">Чрез [?]оката испращаме ти тридесет лева, а то[й] ги испраща по лицето, което ще донесе <em>— вестниците и писмото</em> (продължава открито).</p>
+</div></header>
+
+<section class="band tool"><div class="wrap">
+<h2>Декодер</h2>
+<p>Въведете транскрипция на шифровани знаци (латински букви; <code>F</code> = ƒ, <code>Y</code> = ɥ, <code>W</code> = ɯ, <code>6</code> = примка, <code>[ab]</code> = несигурен знак). Интервалите не са важни — Делчев нарочно слива кратките думи.</p>
+<div class="grid">
+<div>
+<label for="key">Ключ</label>
+<select id="key"></select>
+<label for="ct" style="margin-top:12px">Шифротекст</label>
+<textarea id="ct" spellcheck="false"></textarea>
+<div class="row"><button id="ex1" class="ghost">Пример: 578 (неразчетен)</button><button id="ex2" class="ghost">Пример: 583 (начало)</button><button id="copy">Копирай текста</button></div>
+</div>
+<div>
+<label>Знак по знак</label>
+<div class="out" id="out"></div>
+<div class="plain" id="plain"></div>
+</div>
+</div>
+<h2 style="margin-top:28px;font-size:22px">Ключ (може да се редактира; няколко букви — разделени с /)</h2>
+<div class="keytab" id="keytab"></div>
+<div class="row"><button id="reset" class="ghost">Върни ключа</button><button id="copykey" class="ghost">Копирай ключа (JSON)</button></div>
+<small id="msg"></small>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Как е разчетено</h2>
+<div class="facts">
+<div><strong>52</strong>шифровани документа в онлайн библиотеката gd.archives.bg</div>
+<div><strong>21</strong>с машинописна дешифровка в архива (шифър + открит текст)</div>
+<div><strong>96,5%</strong>съгласуваност на автоматично изведения ключ с дешифровката на 583</div>
+<div><strong>~85%</strong>верни знаци от слепия решател — без никакъв ключ</div>
+</div>
+<div class="steps">
+<div><strong>1. Сканиране</strong>Каталогът и образите се теглят през IIIF манифестите на сайта.</div>
+<div><strong>2. Редове</strong>Страницата се разрязва на увеличени ленти по проекция на мастилото.</div>
+<div><strong>3. Знаци</strong>Лентите се разчитат с Claude (vision) или ръчно, в обща нотация.</div>
+<div><strong>4. Ключ</strong>Шифърът се подравнява с известната дешифровка (Needleman–Wunsch + EM).</div>
+<div><strong>5. Текст</strong>Лъчево търсене с езиков модел избира между омофоните и слага интервалите.</div>
+<div><strong>6. Без ключ</strong>Симулирано закаляване разбива непознат шифър по честотите на българския.</div>
+</div>
+<p style="margin-top:18px"><small>Ограничения: пасажът е разчетен от ксерокопие; знакът пред „оката“ и средният знак на „ко?то“ не се срещат в писмото-ключ и остават несигурни. Ключ 1897 е частичен, ключ 1899 (таблица IV, <a href="https://gd.archives.bg/items/show/329">док. 329</a>) — непроверен прочит. Източник на дешифровките: Д. Кьосев (съст.), „Гоце Делчев. Писма и други материали“, 1967 (<a href="https://macedonia.kroraina.com/gd2/index.html">онлайн</a>).</small></p>
+</div></section>
+
+<script>
+{
+const KEYS={"1902_ahil": {"label": "1902 – писма до Бележков (пълен)", "glyphs": {"k": ["а"], "z": ["а", "ч"], "u": ["б"], "o": ["в"], "b": ["г"], "p": ["д"], "d": ["е"], "l": ["ж"], "r": ["з"], "F": ["и"], "B": ["й"], "q": ["к", "у"], "i": ["л"], "s": ["м"], "a": ["н"], "e": ["о"], "t": ["п"], "j": ["р"], "m": ["с"], "h": ["т"], "g": ["у", "ц"], "x": ["ф"], "W": ["х"], "c": ["ш"], "v": ["ч"], "Y": ["ъ", "ю"], "6": ["я"]}}, "1897_ahil_partial": {"label": "1897 – писма до Зографов (частичен)", "glyphs": {"E": ["п"], "a": ["ч"], "c": ["д"], "d": ["н"], "e": ["е"], "g": ["о"], "h": ["и"], "i": ["я"], "j": ["с"], "k": ["т"], "l": ["а"], "m": ["м"], "o": ["у"], "r": ["в", "т"], "s": ["г"], "u": ["р"], "v": ["к"]}}, "1899_IV_table_unverified": {"label": "1899 – таблица IV (непроверен)", "glyphs": {"a": ["а"], "x": ["б"], "e": ["в", "е"], "t": ["г"], "n": ["д"], "l": ["ж"], "h": ["к"], "i": ["л"], "p": ["м"], "8": ["н", "ф"], "0": ["о"], "d": ["п"], "£": ["р"], "m": ["с"], "v": ["т"], "y": ["у"], "2": ["х"], "g": ["ц"], "f": ["ч"], "N": ["ш"], "k": ["щ"]}}};
+const BG={a:"абвгдежзийклмнопрстуфхцчшъьюя",t:[[-4.67,-3.83,-2.58,-3.66,-2.82,-4.24,-4.85,-3.09,-3.62,-4.02,-2.84,-3.15,-2.83,-2.11,-3.92,-2.92,-3.08,-2.6,-2.04,-5.09,-4.67,-4.59,-4.94,-4.06,-3.45,-10.47,-10.47,-8.08,-4.86],[-2.26,-7.54,-3.09,-8.23,-5.66,-1.94,-7.54,-6.03,-2.0,-8.23,-4.28,-3.31,-5.23,-3.92,-2.04,-6.62,-1.93,-4.32,-7.54,-4.09,-8.23,-5.18,-7.13,-8.23,-3.19,-2.1,-8.23,-7.54,-4.59],[-1.5,-5.25,-4.89,-4.91,-4.57,-2.16,-7.7,-4.08,-2.2,-9.49,-4.19,-4.25,-4.44,-3.7,-2.03,-4.55,-3.5,-2.94,-4.81,-4.9,-9.49,-7.7,-6.2,-5.26,-5.83,-1.74,-8.4,-8.8,-4.63],[-1.51,-6.96,-5.11,-6.49,-3.85,-3.35,-8.57,-7.47,-2.0,-4.13,-6.27,-2.73,-6.17,-3.24,-1.26,-5.28,-2.43,-7.19,-5.93,-4.34,-7.88,-7.88,-6.78,-7.19,-7.47,-2.93,-5.86,-7.19,-6.96],[-1.07,-6.66,-3.64,-6.0,-6.0,-1.9,-4.1,-6.66,-2.27,-9.37,-4.98,-5.24,-5.9,-2.77,-2.13,-4.86,-2.73,-4.41,-5.96,-3.7,-8.67,-8.27,-8.67,-6.37,-7.29,-3.24,-9.37,-7.76,-6.03],[-4.93,-3.84,-2.66,-3.49,-2.22,-4.33,-4.76,-3.25,-3.6,-4.67,-3.34,-2.76,-2.97,-2.06,-3.67,-2.89,-3.02,-2.46,-2.38,-5.25,-5.8,-4.65,-5.26,-4.04,-3.35,-10.19,-10.19,-9.1,-5.6],[-2.03,-6.01,-6.24,-6.53,-2.2,-1.06,-7.62,-7.62,-1.64,-7.62,-3.69,-6.93,-7.62,-2.28,-4.45,-6.01,-7.62,-6.53,-5.23,-3.19,-7.62,-7.62,-7.62,-7.62,-6.93,-4.26,-7.62,-7.62,-6.93],[-0.88,-3.58,-3.03,-4.2,-2.86,-3.27,-7.65,-6.81,-3.15,-8.75,-3.66,-3.6,-3.9,-2.58,-3.88,-2.43,-4.69,-5.17,-4.9,-4.41,-7.37,-5.11,-6.11,-5.86,-6.45,-3.15,-8.75,-7.37,-5.62],[-4.25,-4.7,-3.18,-3.79,-3.03,-3.0,-5.15,-2.77,-3.43,-5.21,-3.1,-3.01,-3.08,-2.52,-3.57,-3.0,-3.62,-2.31,-2.22,-5.78,-4.81,-4.48,-3.82,-3.51,-3.36,-10.2,-10.2,-8.41,-2.73],[-5.38,-4.62,-3.49,-3.9,-3.27,-4.89,-7.46,-4.97,-4.06,-6.36,-3.59,-4.41,-3.74,-2.14,-2.21,-3.9,-5.26,-2.1,-2.0,-6.36,-6.76,-7.46,-3.47,-4.06,-4.89,-1.49,-7.46,-7.46,-6.36],[-1.39,-8.15,-3.83,-6.47,-5.51,-3.92,-9.25,-5.61,-2.16,-7.86,-6.41,-4.31,-4.87,-4.24,-1.06,-5.38,-3.34,-4.79,-3.84,-3.65,-9.25,-7.86,-5.58,-6.47,-6.3,-2.53,-5.88,-4.18,-7.64],[-2.05,-5.93,-4.05,-3.75,-4.94,-1.85,-5.33,-4.79,-1.63,-7.28,-3.22,-6.58,-6.3,-2.77,-2.56,-4.69,-6.58,-3.75,-4.69,-3.05,-8.38,-7.68,-6.3,-3.58,-6.18,-2.45,-7.97,-3.85,-3.27],[-1.55,-4.88,-4.71,-5.95,-4.53,-1.82,-7.95,-5.43,-1.86,-9.04,-4.53,-5.87,-6.48,-3.45,-1.57,-4.24,-6.48,-4.65,-5.35,-3.15,-9.04,-7.25,-6.48,-4.74,-5.91,-2.42,-9.04,-9.04,-5.71],[-1.2,-5.6,-6.02,-4.85,-3.82,-1.81,-8.22,-6.4,-1.45,-9.14,-4.92,-6.02,-6.61,-4.33,-1.94,-6.02,-6.69,-4.03,-4.54,-4.81,-7.34,-9.83,-5.28,-5.1,-6.83,-3.46,-8.04,-9.83,-4.65],[-5.02,-3.3,-2.17,-3.39,-2.7,-3.93,-3.9,-3.68,-3.2,-4.03,-3.43,-2.89,-3.35,-2.58,-4.1,-2.9,-2.78,-2.49,-2.1,-5.82,-4.35,-5.84,-4.77,-4.23,-3.82,-10.23,-10.23,-8.62,-4.13],[-2.45,-7.38,-6.97,-6.77,-7.56,-3.47,-9.17,-8.07,-1.88,-9.17,-5.58,-4.28,-8.47,-4.89,-1.28,-7.56,-1.1,-4.43,-6.77,-3.64,-9.17,-8.07,-7.78,-6.97,-8.07,-3.13,-9.17,-8.47,-6.12],[-1.27,-5.39,-4.15,-3.85,-4.69,-1.64,-4.9,-5.16,-1.93,-9.58,-4.6,-5.69,-5.5,-3.84,-2.32,-5.54,-7.09,-3.9,-4.41,-3.21,-7.5,-4.4,-5.61,-5.32,-4.99,-2.77,-8.89,-8.19,-4.7],[-2.58,-5.51,-3.7,-6.61,-5.89,-1.8,-9.56,-6.72,-2.63,-9.56,-2.32,-3.25,-2.72,-4.0,-2.99,-3.74,-4.56,-5.97,-1.48,-5.21,-7.16,-6.92,-6.99,-6.67,-7.07,-2.34,-8.86,-8.17,-4.59],[-1.74,-6.1,-3.41,-5.09,-4.85,-1.57,-8.42,-5.94,-2.31,-9.34,-4.34,-6.1,-4.89,-3.62,-1.55,-4.89,-2.95,-4.52,-4.28,-3.73,-8.65,-7.32,-7.32,-6.16,-6.74,-2.51,-7.55,-7.26,-4.8],[-5.04,-3.4,-2.62,-2.48,-3.2,-4.93,-3.05,-4.67,-4.64,-4.42,-2.28,-3.99,-2.53,-3.24,-5.56,-2.82,-2.57,-2.78,-3.54,-8.33,-6.54,-4.62,-6.72,-2.17,-2.57,-8.33,-8.33,-6.54,-6.72],[-2.08,-5.91,-7.0,-7.0,-4.52,-2.94,-7.0,-7.0,-0.99,-7.0,-5.39,-6.31,-7.0,-5.62,-2.2,-6.31,-1.86,-5.06,-3.75,-4.44,-7.0,-7.0,-7.0,-7.0,-7.0,-2.26,-7.0,-7.0,-7.0],[-2.17,-6.59,-3.17,-5.67,-3.85,-3.31,-6.59,-5.49,-2.06,-7.28,-4.98,-4.03,-3.39,-3.19,-1.6,-4.24,-2.36,-4.03,-4.07,-3.5,-7.28,-6.59,-5.9,-4.72,-5.49,-1.89,-7.28,-7.28,-7.28],[-1.64,-7.5,-4.61,-6.8,-6.8,-1.41,-7.5,-7.5,-0.92,-7.5,-5.89,-6.8,-6.8,-4.93,-3.22,-2.95,-6.8,-6.11,-7.5,-6.4,-7.5,-7.5,-7.5,-7.5,-6.8,-3.35,-7.5,-7.5,-7.5],[-1.91,-7.58,-4.46,-7.17,-6.88,-0.82,-8.27,-7.17,-1.99,-8.27,-2.26,-4.63,-7.58,-3.11,-3.1,-7.58,-4.58,-6.88,-4.72,-3.77,-8.27,-8.27,-8.27,-7.58,-8.27,-4.66,-8.27,-8.27,-8.27],[-3.17,-6.9,-4.85,-6.43,-4.98,-2.48,-8.51,-6.11,-2.31,-8.51,-3.06,-5.62,-5.68,-2.95,-4.7,-4.4,-6.43,-5.25,-0.61,-5.14,-7.82,-7.41,-7.82,-6.11,-6.31,-2.73,-8.51,-8.51,-8.51],[-3.84,-3.86,-2.74,-3.48,-2.38,-4.32,-3.96,-3.23,-3.16,-6.1,-2.68,-3.32,-3.18,-2.67,-3.09,-2.56,-2.42,-2.52,-2.7,-5.0,-6.1,-5.21,-4.85,-3.83,-3.51,-8.74,-9.43,-6.79,-6.29],[-4.53,-3.84,-4.53,-4.53,-4.53,-4.53,-3.84,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53,-3.84,-0.46,-3.84,-4.53,-4.53,-3.43,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53,-4.53],[-6.1,-3.21,-4.71,-4.49,-5.0,-6.1,-5.41,-3.9,-5.41,-6.1,-5.41,-3.8,-4.49,-3.33,-6.1,-5.41,-4.02,-1.01,-3.9,-6.1,-3.8,-6.1,-1.69,-1.78,-3.62,-6.1,-6.1,-6.1,-6.1],[-4.21,-3.94,-2.36,-3.51,-2.97,-4.89,-6.31,-3.6,-2.99,-5.86,-2.77,-4.45,-3.01,-2.33,-3.7,-2.9,-3.84,-2.85,-1.47,-5.04,-6.46,-4.52,-4.5,-4.7,-3.0,-8.26,-8.26,-7.16,-8.26]]};
+const HERO=[[[["z", "ч", "alt"], ["j", "р", "sure"], ["d", "е", "sure"], ["r", "з", "sure"]], [["i", "л", "sure"], ["n", "?", "unk"], ["e", "о", "sure"], ["q", "к", "alt"], ["k", "а", "sure"], ["h", "т", "sure"], ["k", "а", "sure"]], [["F", "и", "sure"], ["m", "с", "sure"], ["[at]", "п", "alt"], ["j", "р", "sure"], ["k", "а", "sure"], ["c", "ш", "sure"], ["h", "т", "sure"], ["k", "а", "sure"], ["s", "м", "sure"], ["d", "е", "sure"], ["h", "т", "sure"], ["F", "и", "sure"]], [["h", "т", "sure"], ["j", "р", "sure"], ["F", "и", "sure"], ["p", "д", "sure"], ["d", "е", "sure"]]], [[["m", "с", "sure"], ["d", "е", "sure"], ["h", "т", "sure"]], [["i", "л", "sure"], ["d", "е", "sure"], ["o", "в", "sure"], ["k", "а", "sure"]], [["k", "а", "sure"], ["h", "т", "sure"], ["e", "о", "sure"], ["[bB]", "г", "alt"], ["F", "и", "sure"]], [["F", "и", "sure"], ["m", "с", "sure"], ["[at]", "п", "alt"], ["j", "р", "sure"], ["k", "а", "sure"], ["c", "ш", "sure"], ["h", "т", "sure"], ["k", "а", "sure"]]], [[["[at]", "п", "alt"], ["e", "о", "sure"], ["i", "л", "sure"], ["F", "и", "sure"], ["g", "ц", "alt"], ["d", "е", "sure"], ["h", "т", "sure"], ["e", "о", "sure"]], [["[Fq]", "к", "alt"], ["e", "о", "sure"], ["y", "?", "unk"], ["h", "т", "sure"], ["e", "о", "sure"]], [["c", "ш", "sure"], ["h", "т", "sure"], ["d", "е", "sure"]], [["p", "д", "sure"], ["e", "о", "sure"], ["[at]", "н", "alt"], ["d", "е", "sure"], ["m", "с", "sure"], ["d", "е", "sure"]]]];
+const EX={ex1:"zjdr ineqkhk Fm[at]jkchksdhF hjFpd\nmdh idok khe[bB]F Fm[at]jkchk\n[at]eiFgdhe [Fq]eyhe chd pe[at]dmd",
+ex2:"oFmeqk tFmkaeehkaWFibejak pkhk tFmsehehFteigvFkW\nmvFhksrkaqlpae pkaktjkob midpakhkudidlyqk ehaemF\nhdiae tFmokatdhemYcFxYj rk tjkoFie pkmdFsk chehe\nazzieheak tFmsehe pkadlYpdmY eucdFrodmh\nazhkpgsk peujdchduYpdkqemdtezok mYadqe6\nFrsFmiclak xjkrk aFqkqoF gFxjdaF zFmik pkadaFbgjF"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AL={"ƒ":"F","ɥ":"Y","ɯ":"W","ŧ":"F"};
+const $=id=>document.getElementById(id);
+let key={};
+const tok=w=>{const s=[...w].map(c=>AL[c]||c).join("");const o=[];const re=/\[([^\]]+)\]|./gu;let m;while((m=re.exec(s)))if(m[1]||/[\p{L}\p{N}?]/u.test(m[0]))o.push(m[0]);return o};
+const cand=g=>{if(g.startsWith("[")){const c=[];for(const x of g.slice(1,-1))for(const l of key[x]||[])if(!c.includes(l))c.push(l);return c}return key[g]||[]};
+const cell=(g,l,cls)=>'<span class="g '+cls+'"><b>'+esc(g.replace(/^\[|\]$/g,""))+'</b><i>'+esc(l)+'</i></span>';
+$("hero").innerHTML=HERO.map(row=>'<div class="ln">'+row.map(w=>'<span class="w">'+w.map(([g,l,s])=>cell(g,l,s)).join("")+'</span>').join("")+'</div>').join("");
+function loadKey(){key=JSON.parse(JSON.stringify(KEYS[$("key").value].glyphs));drawKey();run()}
+function drawKey(){$("keytab").innerHTML=Object.keys(key).sort().map(g=>'<div><b>'+esc(g)+'</b><input aria-label="'+esc(g)+'" data-g="'+esc(g)+'" value="'+esc(key[g].join("/"))+'"></div>').join("")}
+function viterbi(seq){
+ const ix=c=>BG.a.indexOf(c);let prev=[{s:0,p:""}],last=[null];
+ for(const c of seq){if(!c.length){prev=prev.map(o=>({s:o.s,p:o.p+"·"}));continue}
+  const nx=c.map(ch=>{let best=null;prev.forEach((o,k)=>{const a=ix(last[k]||""),b=ix(ch);const sc=o.s+(a>=0&&b>=0?BG.t[a][b]:0);if(!best||sc>best.s)best={s:sc,p:o.p+ch}});return best});
+  prev=nx;last=c}
+ return prev.reduce((a,b)=>b.s>a.s?b:a).p}
+function run(){
+ const lines=$("ct").value.split("\n").filter(l=>!l.trim().startsWith("#"));
+ const seq=[];
+ $("out").innerHTML=lines.map(l=>'<div class="ln">'+l.split(/\s+/).filter(Boolean).map(w=>'<span class="w">'+tok(w).map(g=>{const c=cand(g);const t=c.length?c.join("/"):"?";seq.push(c);return cell(g,t,c.length?(c.length>1?"alt":""):"unk")}).join("")+'</span>').join("")+'</div>').join("");
+ $("plain").textContent=viterbi(seq).replace(/шт(?=[аеиоуъюя])/g,"щ");
+}
+$("key").innerHTML=Object.entries(KEYS).map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v.label)+'</option>').join("");
+$("key").addEventListener("change",loadKey);
+$("ct").addEventListener("input",run);
+$("keytab").addEventListener("input",e=>{const g=e.target.dataset.g;if(!g)return;key[g]=e.target.value.split("/").map(s=>s.trim()).filter(Boolean);run()});
+for(const id of ["ex1","ex2"])$(id).addEventListener("click",()=>{$("ct").value=EX[id];if(id==="ex2"||id==="ex1"){$("key").value="1902_ahil";loadKey()}});
+$("reset").addEventListener("click",loadKey);
+const cp=async t=>{try{await navigator.clipboard.writeText(t);$("msg").textContent="Копирано."}catch(e){$("msg").textContent="Копирането не е разрешено в този изглед."}};
+$("copy").addEventListener("click",()=>cp($("plain").textContent));
+$("copykey").addEventListener("click",()=>cp(JSON.stringify({glyphs:key},null,1)));
+$("ct").value=EX.ex1;$("key").value="1902_ahil";loadKey();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#ct,#key').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
