@@ -26,12 +26,42 @@ def find_lines(gray):
     return lines, ink
 
 
-def strips(image_path, out_dir, parts=3, scale=1.6):
-    """Write <out_dir>/<name>_LL.png (one image per line, its `parts` pieces stacked)."""
+def clean_page(gray, margin=50):
+    """Drop the paper texture and the printed squared/ruled grid, keep the ink.
+
+    The grid and the paper are lighter than the ink (on these scans the grid sits
+    ~20-40 grey levels below the paper, the ink 90-140 below), so everything lighter than
+    paper - margin becomes white and the ink is stretched to full contrast."""
+    a = np.asarray(gray).astype(float)
+    paper = np.median(a)
+    ink = np.percentile(a, 1)
+    cut = paper - margin
+    b = np.clip((a - ink) / max(1.0, cut - ink), 0, 1) ** 0.8 * 255
+    return Image.fromarray(b.astype(np.uint8))
+
+
+def cut_points(band, L, R, parts):
+    """Split [L, R) into `parts` pieces without overlap, each cut at the emptiest column
+    near the even split. Overlapping pieces made readers read the glyphs at the seams
+    twice in the blind test of 576, so pieces never overlap."""
+    col = band.sum(0).astype(float)
+    w = (R - L) / parts
+    cuts = [L]
+    for p in range(1, parts):
+        m = int(L + p * w)
+        lo, hi = max(cuts[-1] + 1, m - int(w * 0.2)), min(R - 1, m + int(w * 0.2))
+        cuts.append(lo + int(np.argmin(col[lo:hi])) if hi > lo else m)
+    cuts.append(R)
+    return cuts
+
+
+def strips(image_path, out_dir, parts=3, scale=1.6, clean=True):
+    """Write <out_dir>/<name>_LL.png (one image per line, its `parts` pieces stacked).
+    clean=True removes paper and grid (clean_page) before cutting."""
     os.makedirs(out_dir, exist_ok=True)
     g = Image.open(image_path).convert("L")
     lines, ink = find_lines(g)
-    g = ImageOps.autocontrast(g, cutoff=1)
+    g = clean_page(g) if clean else ImageOps.autocontrast(g, cutoff=1)
     H, W = ink.shape
     name = os.path.splitext(os.path.basename(image_path))[0]
     out = []
@@ -42,10 +72,10 @@ def strips(image_path, out_dir, parts=3, scale=1.6):
         if len(xs) == 0:
             continue
         L, R = max(0, xs[0] - 20), min(W, xs[-1] + 20)
-        w = (R - L) // parts
+        cuts = cut_points(ink[s:e], L, R, parts)
         pieces = []
-        for p in range(parts):
-            c = g.crop((max(L, L + p * w - 50), s2, min(R, L + (p + 1) * w + 50), e2))
+        for a, b in zip(cuts, cuts[1:]):
+            c = g.crop((a, s2, b, e2))
             pieces.append(c.resize((int(c.width * scale), int(c.height * scale)), Image.LANCZOS))
         canvas = Image.new("L", (max(c.width for c in pieces), sum(c.height + 10 for c in pieces)), 255)
         y = 0

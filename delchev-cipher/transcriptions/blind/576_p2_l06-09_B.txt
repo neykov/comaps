@@ -1,0 +1,7 @@
+# 576 page 2, lines 6-9: second pass after decoding pass A and re-examining glyphs at 2x zoom
+# (fixes: duplicated glyphs at strip overlaps removed; s/e, c/v re-read where the decode broke)
+# key: 1901_ahil  notation: [ab] = a or b, ? = unreadable
+vcDcz[ce]Fjm[mt]F[cb] [ce]mau acFcihk[kb]zaFc[qg]ece[ou]pbam
+mhunmlk[qg] bque Fc [ou]jcDcau zulkxmac eFi[ce]kk
+nbcamu[qe]upFbaujb [qg]ucFu Fuz jk[qg]Fmm hb
+[qg]u[cv]cFu F[qg]csjbpc l[qg]mu[qg]bcF[qg]uzcFjmuFuab
